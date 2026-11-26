@@ -78,6 +78,10 @@ struct ProgramPhase: Identifiable {
 
 Generate personalized training programs based on fitness level and goals.
 
+Generating a single session is specified as
+[UC-0016](use-cases/UC-0016-generate-a-training-session.md); what remains here is generating a
+program over several weeks.
+
 ### Functionality
 - Short conversational flow:
   - Current fitness level
