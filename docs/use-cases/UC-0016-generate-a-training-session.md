@@ -116,7 +116,7 @@ While composing a session, the athlete asks to have it generated.
   [ADR-0009](../adr/ADR-0009-bundled-exercise-library.md)
 - Interaction design: to be added to [ui-spec.md](ui-spec.md) (generate action in the session
   editor, the working indicator, a hint that the description can't widen the choices).
-- How the rules and the language model share the work is an architecture decision still to be
-  recorded.
+- How the rules and the language model share the work:
+  [ADR-0013](../adr/ADR-0013-language-model-plans-code-builds-generated-sessions.md)
 - Deferred: choosing equipment, regenerating only the name or only the elements, intensity as a
   choice of its own. Programs over several weeks stay in the [backlog](../backlog.md).
