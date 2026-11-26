@@ -163,6 +163,18 @@ case wins.
 - Below the blocks: "+ Timer" (opens the Step Editor), "+ Preset" (sheet "Add from Preset" listing
   the timer presets; tapping one adds a copy; without presets: "No Timers" — "Create timer presets
   on the Timers tab"), "+ Loop" (adds an empty 2× loop).
+- Below these, set apart because it replaces the whole session instead of adding a block:
+  "Generate Session…" (sparkles glyph), which opens the [Generate Session](#generate-session-sheet)
+  sheet. The row is absent while the on-device language model isn't available; there is no
+  disabled state and no explanation.
+  - Once the editor shows a proposal, the row reads "Generate Again": one tap generates anew with
+    the same choices and description. A "…" on its trailing edge reopens the sheet with them
+    filled in.
+  - While generating again, the blocks are dimmed and the row shows a spinner and "Generating…";
+    tapping it cancels and leaves the session as it was.
+  - If the name or the blocks aren't an unchanged proposal, generating asks first: alert "Replace
+    this session?" — "Name and timers are replaced by the generated session." — Replace / Cancel.
+  - A failure while generating again shows under the row, with the texts of the sheet.
 - A failed save keeps the sheet open and marks each problem in place: under the name "Give the
   session a name." or "Another session already has this name." (names compare trimmed and without
   regard to case); below the blocks "Add at least one timer."; inside an empty loop "This loop
@@ -173,6 +185,26 @@ case wins.
 - The [Preset Editor](#preset-editor-sheet) form (kind, exercise, wheels) applied to one timer of
   a session. Titles "New Timer" / "Edit Timer"; Cancel (xmark) / Done (checkmark) returns to the
   Session Editor, where Save stores everything.
+
+### Generate Session (Sheet)
+
+- Opened from the Session Editor ([UC-0016](UC-0016-generate-a-training-session.md)). Title
+  "Generate Session"; Cancel (xmark).
+- Three segmented pickers: "Focus" (Upper / Lower / Core / Full), "Length" (10 / 20 / 30 / 40 min),
+  "Level" (Beginner / Intermediate / Advanced). The sheet opens with the choices of the last
+  generation; the first time with Full, 20 min, Intermediate.
+- Text field "Goals or constraints (optional)", several lines. Footer: "Focus, length and level
+  always apply. Choose Full to mix."
+- "Generate" (sparkles glyph, tinted capsule). While the model works it shows a spinner and
+  "Generating…", the pickers and the field are disabled, and Cancel stops generating and keeps
+  the sheet open.
+- On success the sheet closes and the editor shows the proposal: name, "≈ N min · N timers",
+  shape and blocks.
+- Failures show above the button and keep the sheet open:
+  - no valid proposal: "Couldn't generate a session. Try again or change your choices."
+  - description declined: "This description couldn't be used. Reword or remove it."
+  - description in an unsupported language: "This language isn't supported."
+  - model no longer available: "Generating isn't possible right now." The button is disabled.
 
 ### Session Runner
 

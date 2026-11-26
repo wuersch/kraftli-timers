@@ -114,8 +114,8 @@ While composing a session, the athlete asks to have it generated.
   the estimated length), [UC-0015](UC-0015-run-a-training-session.md) (running it)
 - Exercise library with muscle groups and difficulty:
   [ADR-0009](../adr/ADR-0009-bundled-exercise-library.md)
-- Interaction design: to be added to [ui-spec.md](ui-spec.md) (generate action in the session
-  editor, the working indicator, a hint that the description can't widen the choices).
+- Interaction design: [ui-spec.md](ui-spec.md#generate-session-sheet) and the generate row of the
+  [session editor](ui-spec.md#session-editor-sheet).
 - How the rules and the language model share the work:
   [ADR-0013](../adr/ADR-0013-language-model-plans-code-builds-generated-sessions.md)
 - Deferred: choosing equipment, regenerating only the name or only the elements, intensity as a
