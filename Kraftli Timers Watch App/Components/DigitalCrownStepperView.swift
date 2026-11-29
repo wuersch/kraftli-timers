@@ -32,6 +32,9 @@ struct DigitalCrownStepperView: View {
     let unit: String
     let range: ClosedRange<Double>
     let step: Double
+    /// How the value is written; whole numbers unless the caller says otherwise
+    /// (a Hold's seconds are shown as "1:30").
+    let valueText: (Double) -> String
 
     @State private var isFocused = false
     @FocusState private var crownFocused: Bool
@@ -41,13 +44,15 @@ struct DigitalCrownStepperView: View {
         value: Binding<Double>,
         unit: String,
         range: ClosedRange<Double>,
-        step: Double = 1
+        step: Double = 1,
+        valueText: @escaping (Double) -> String = { "\(Int($0))" }
     ) {
         self.label = label
         self._value = value
         self.unit = unit
         self.range = range
         self.step = step
+        self.valueText = valueText
     }
 
     var body: some View {
@@ -57,7 +62,7 @@ struct DigitalCrownStepperView: View {
                 .foregroundStyle(.secondary)
 
             HStack {
-                Text("\(Int(value))")
+                Text(valueText(value))
                     .font(.title2.bold().monospacedDigit())
                     .foregroundStyle(isFocused ? .green : .primary)
                     .contentTransition(.numericText())

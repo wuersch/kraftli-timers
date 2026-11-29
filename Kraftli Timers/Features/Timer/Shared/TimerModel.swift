@@ -2,7 +2,7 @@
 //  TimerModel.swift
 //  Kraftli Timers
 //
-//  What the three timer models (EMOM, AMRAP, For Time) have in common: adopting a
+//  What the four timer models (EMOM, AMRAP, For Time, Hold) have in common: adopting a
 //  `TimerState`, ticking while it runs, and detecting completion (ADR-006).
 //  Shared by the iPhone and Watch targets.
 //

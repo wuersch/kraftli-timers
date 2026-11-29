@@ -26,8 +26,8 @@ struct ExerciseSelectionView: View {
     /// Binding to the selected exercise ID (updated on selection).
     @Binding var selectedExerciseId: UUID?
 
-    /// The kind of the timer the exercise is chosen for. Holds are left out for
-    /// For Time (UC-0007 extension 1b).
+    /// The kind of the timer the exercise is chosen for. While it is Hold, only holds
+    /// are listed (UC-0007 extension 1b).
     var kind: TimerKind = .emom
 
     // MARK: - Filter State
@@ -51,7 +51,7 @@ struct ExerciseSelectionView: View {
             let matchesDifficulty = difficultyFilter == nil
                 || exercise.difficulty == difficultyFilter
             let isOffered = exercise.id == selectedExerciseId
-                || PresetDraft.canCombine(kind, with: exercise)
+                || PresetDraft.lists(exercise, for: kind)
             return matchesMuscle && matchesDifficulty && isOffered
         }
     }

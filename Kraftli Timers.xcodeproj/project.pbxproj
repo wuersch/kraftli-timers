@@ -97,6 +97,7 @@
 				Features/Timer/AMRAP/AMRAPTimerModel.swift,
 				Features/Timer/EMOM/EMOMTimerModel.swift,
 				Features/Timer/ForTime/ForTimeTimerModel.swift,
+				Features/Timer/Hold/HoldTimerModel.swift,
 				Features/Timer/Shared/CountdownCoordinator.swift,
 				Features/Timer/Shared/TimerModel.swift,
 				Features/Timer/Shared/UISeparator.swift,

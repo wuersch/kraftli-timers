@@ -75,6 +75,21 @@ struct EarlyStopTests {
         #expect(EarlyStop(of: state(forTime), at: at(95)) == .record(WorkoutResult(duration: 95, reps: nil, rounds: nil)))
     }
 
+    /// A hold of two minutes, let go after 95 s: the active time, and nothing to count.
+    @Test func hold_recordsTheActiveTimeOnly() {
+        let hold = TimerConfig(kind: .hold, totalDuration: 120, intervalCount: nil, exerciseName: "Plank")
+
+        #expect(EarlyStop(of: state(hold), at: at(95)) == .record(WorkoutResult(duration: 95, reps: nil, rounds: nil)))
+    }
+
+    /// Most holds are shorter than the minute from which an early stop is recorded
+    /// (UC-0017 extension 8a).
+    @Test func holdUnderAMinute_stoppedEarly_isDiscarded() {
+        let hold = TimerConfig(kind: .hold, totalDuration: 45, intervalCount: nil, exerciseName: "Plank")
+
+        #expect(EarlyStop(of: state(hold), at: at(30)) == .discard)
+    }
+
     @Test func stoppedState_isJudgedAtItsStop_notAtTheTimeOfAsking() {
         var stopped = state(amrap)
         stopped.finish = .stopped(at: at(45))

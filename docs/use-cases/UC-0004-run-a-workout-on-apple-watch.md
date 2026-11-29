@@ -2,7 +2,7 @@
 
 - **Status:** approved
 - **Primary Actor:** Athlete
-- **Goal:** As an athlete, I want to start and run an EMOM, AMRAP or For Time workout from my
+- **Goal:** As an athlete, I want to start and run an EMOM, AMRAP, For Time or Hold workout from my
   wrist without my iPhone, while seeing my heart rate and calories live.
 - **Scope:** Kraftli Timers (Watch app)
 - **Level:** user-goal
@@ -35,7 +35,7 @@ The athlete starts a preset on the Watch.
 4. System starts the workout. It continuously shows the live heart rate and active calories, and
    the total time remaining, or for For Time the elapsed time and the target reps. For EMOM it also
    shows the time remaining in the interval and the current rep. For AMRAP it shows the
-   rounds counted.
+   rounds counted. For Hold it shows nothing beyond the time remaining.
 5. For EMOM, System highlights the last 3 seconds of each interval. For AMRAP,
    Athlete counts each completed round, and System adds it to the total. For For Time, Athlete
    declares the workout done after the last rep.

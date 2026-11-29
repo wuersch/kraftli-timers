@@ -14,13 +14,25 @@ nonisolated enum TimerKind: String, Codable, CaseIterable, Sendable {
     case emom  = "EMOM"
     case amrap = "AMRAP"
     case forTime = "For Time"
+    /// A plain countdown for an exercise held for time, such as a plank: no reps and
+    /// no rounds (UC-0017).
+    case hold = "Hold"
 
     /// False for For Time, which counts up until declared done; the other kinds are
     /// time-boxed (ADR-0010).
     var hasFixedDuration: Bool {
         switch self {
-        case .emom, .amrap: true
+        case .emom, .amrap, .hold: true
         case .forTime: false
+        }
+    }
+
+    /// Whether a timer of this kind has a rep count: one rep per interval for EMOM, the
+    /// target for For Time. AMRAP counts rounds instead, and a Hold counts nothing.
+    var hasTargetReps: Bool {
+        switch self {
+        case .emom, .forTime: true
+        case .amrap, .hold: false
         }
     }
 
@@ -28,7 +40,7 @@ nonisolated enum TimerKind: String, Codable, CaseIterable, Sendable {
     /// All kinds are forms of high-intensity interval training.
     var healthKitActivityType: HKWorkoutActivityType {
         switch self {
-        case .emom, .amrap, .forTime:
+        case .emom, .amrap, .forTime, .hold:
             return .highIntensityIntervalTraining
         }
     }

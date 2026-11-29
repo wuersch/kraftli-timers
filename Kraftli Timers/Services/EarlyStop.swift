@@ -18,7 +18,8 @@ nonisolated enum EarlyStop: Equatable {
     case discard
 
     /// Recorded as stopped early, with the active time and the count so far (1a).
-    /// A For Time workout has no rep count, because the reps done are unknown.
+    /// A For Time workout has no rep count, because the reps done are unknown; a Hold
+    /// never has a count.
     case record(WorkoutResult)
 
     /// The active time, pauses excluded, from which an early stop is recorded.
@@ -45,7 +46,7 @@ nonisolated enum EarlyStop: Equatable {
             ))
         case .amrap:
             .record(WorkoutResult(duration: activeTime, rounds: state.roundCount))
-        case .forTime:
+        case .forTime, .hold:
             .record(WorkoutResult(duration: activeTime))
         }
     }

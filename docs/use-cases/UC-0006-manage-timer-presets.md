@@ -14,12 +14,13 @@
 ## Success Guarantee
 
 - The athlete's presets are stored, each with:
-  - a kind (EMOM, AMRAP or For Time)
+  - a kind (EMOM, AMRAP, For Time or Hold)
   - for EMOM and AMRAP, a duration of 1–60 whole minutes
-  - an exercise
+  - for Hold, a duration of 10 seconds to 10 minutes in steps of 5 seconds, and no rep count
+  - an exercise. The kind is Hold exactly when the exercise is a hold (an exercise held for time,
+    such as a plank); every other kind has an exercise that is counted in reps
   - for EMOM, a rep count whose intervals last 3 seconds or longer
-  - for For Time, a rep count of 1–999 and an exercise that is counted in reps: never a hold
-    (an exercise held for time, such as a plank)
+  - for For Time, a rep count of 1–999
 - The presets appear in the athlete's chosen order, identically on all their devices.
 
 ## Trigger
@@ -31,12 +32,13 @@ The athlete wants to create, change, reorder or remove a preset.
 1. Athlete asks to create a new preset.
 2. System proposes EMOM, 20 minutes, 100 reps, and the alphabetically first exercise.
 3. Athlete chooses the kind, the duration and the exercise ([UC-0007](UC-0007-choose-an-exercise.md)),
-   and for EMOM the rep count; for For Time, the rep count instead of a duration.
+   and for EMOM the rep count; for For Time, the rep count instead of a duration; for Hold, the
+   duration only.
 4. For EMOM, System shows the resulting interval length (duration ÷ reps) and offers only rep
    counts that keep each interval at 3 seconds or longer: at most 20 reps per minute of duration.
 5. Athlete saves the preset.
 6. System adds the preset at the end of the list. Each entry shows the kind, the duration (EMOM,
-   AMRAP) and the exercise, plus the reps for EMOM and For Time.
+   AMRAP, Hold) and the exercise, plus the reps for EMOM and For Time.
 7. System makes the preset available on the athlete's other devices.
 
 ## Extensions
@@ -70,12 +72,23 @@ The athlete wants to create, change, reorder or remove a preset.
   - 3e1. System no longer asks for a duration; For Time presets have none. It proposes 100 reps,
     and Athlete chooses a rep count of 1–999.
   - 3e2. Use case continues at step 5.
-- 3f. The chosen exercise is a hold:
-  - 3f1. System doesn't offer For Time as a kind, and says why.
+- 3f. Athlete chooses a hold as the exercise:
+  - 3f1. System switches the kind to Hold. It no longer asks for a rep count and proposes a
+    duration of 1 minute, unless the kind was Hold already.
   - 3f2. Use case continues at step 3.
-- 3g. The chosen kind is For Time:
-  - 3g1. System doesn't offer holds as exercises ([UC-0007](UC-0007-choose-an-exercise.md)).
+- 3g. Athlete switches the kind to Hold:
+  - 3g1. System switches the exercise to the alphabetically first hold, unless it is a hold
+    already, and from then on offers only holds as exercises
+    ([UC-0007](UC-0007-choose-an-exercise.md)). It proposes a duration of 1 minute.
   - 3g2. Use case continues at step 3.
+- 3h. Athlete switches the kind from Hold to another kind:
+  - 3h1. System switches the exercise to the alphabetically first exercise counted in reps, and
+    proposes that kind's duration and rep count as for a new preset.
+  - 3h2. Use case continues at step 3.
+- 3i. Athlete chooses an exercise counted in reps while the kind is Hold:
+  - 3i1. Not possible: only holds are offered while the kind is Hold. Athlete switches the kind
+    first (3h).
+  - 3i2. Use case continues at step 3.
 - 6a. The preset is identical to an existing one (same kind, duration, reps and exercise):
   - 6a1. System keeps only one of them, at the latest on the next launch of the iPhone app.
     Identical presets aren't kept as separate entries.
@@ -93,8 +106,10 @@ The athlete wants to create, change, reorder or remove a preset.
 ## Related Information
 
 - Interaction design: [ui-spec.md](ui-spec.md#timer-preset-list) and [ui-spec.md](ui-spec.md#watch-app)
-- Presets saved with For Time and a hold before that combination was excluded (extensions 3f, 3g)
-  keep working until the athlete changes them.
+- Presets saved with EMOM, AMRAP or For Time and a hold before Hold existed keep working and stay
+  as they are until the athlete changes their kind or exercise; changing only the duration or the
+  reps keeps the combination.
+- [UC-0017](UC-0017-run-a-hold-workout.md) (running a Hold)
 - Known deviation (fix candidate): switching an existing AMRAP preset to EMOM keeps the proposed
   100 reps even where they exceed the limit (extension 3c). For short durations this can save
   intervals under 3 seconds.

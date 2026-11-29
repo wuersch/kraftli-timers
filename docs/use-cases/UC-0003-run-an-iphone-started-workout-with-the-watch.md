@@ -17,9 +17,9 @@
 
 ## Preconditions
 
-- The athlete has started an EMOM, AMRAP or For Time workout on the iPhone
+- The athlete has started an EMOM, AMRAP, For Time or Hold workout on the iPhone
   ([UC-0001](UC-0001-run-an-emom-workout.md), [UC-0002](UC-0002-run-an-amrap-workout.md),
-  [UC-0012](UC-0012-run-a-for-time-workout.md)), or a session
+  [UC-0012](UC-0012-run-a-for-time-workout.md), [UC-0017](UC-0017-run-a-hold-workout.md)), or a session
   ([UC-0015](UC-0015-run-a-training-session.md)).
 - An Apple Watch is paired with the iPhone and has the Kraftli Timers Watch app installed.
 
@@ -49,7 +49,7 @@ The athlete starts a workout on the iPhone while a paired Watch has the app inst
 3. Both devices count down to the same start instant and start the workout at that instant.
 4. The Watch tracks heart rate and calories for the whole workout.
 5. Both devices show the same remaining time, interval, reps or rounds, or for For Time the same
-   elapsed time.
+   elapsed time. For Hold they show the remaining time only.
 6. Athlete pauses, resumes, counts a round, or declares a For Time workout done, on either device.
 7. System applies the action immediately on that device and on the other, as of the moment the athlete acted.
    Steps 6–7 repeat as needed.

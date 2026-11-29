@@ -18,6 +18,7 @@ struct WatchKindTimerView: View {
         case .emom: WatchEMOMTimerView(timer)
         case .amrap: WatchAMRAPTimerView(timer)
         case .forTime: WatchForTimeTimerView(timer)
+        case .hold: WatchHoldTimerView(timer)
         }
     }
 }

@@ -18,7 +18,8 @@
 - A workout has ended, either because its duration elapsed or because the athlete ended it
   ([UC-0001](UC-0001-run-an-emom-workout.md), [UC-0002](UC-0002-run-an-amrap-workout.md),
   [UC-0003](UC-0003-run-an-iphone-started-workout-with-the-watch.md),
-  [UC-0004](UC-0004-run-a-workout-on-apple-watch.md), [UC-0012](UC-0012-run-a-for-time-workout.md)),
+  [UC-0004](UC-0004-run-a-workout-on-apple-watch.md), [UC-0012](UC-0012-run-a-for-time-workout.md),
+  [UC-0017](UC-0017-run-a-hold-workout.md)),
   or a step of a session has ended ([UC-0015](UC-0015-run-a-training-session.md)).
 
 ## Success Guarantee
@@ -26,9 +27,10 @@
 - The workout history holds exactly one entry for the workout:
   - when it was done
   - the exercise name as it was at that time
-  - the kind (EMOM, AMRAP or For Time)
-  - its duration, or for For Time its finish time, to the second
-  - reps completed (EMOM), rounds counted (AMRAP), or the reps done (For Time)
+  - the kind (EMOM, AMRAP, For Time or Hold)
+  - its duration, or for For Time its finish time; for For Time and Hold to the second
+  - reps completed (EMOM), rounds counted (AMRAP), or the reps done (For Time); a Hold has
+    neither reps nor rounds
   - the session's name, when the workout was a step of a session
 - Apple Health holds exactly one workout for it, linked to the history entry. It covers the actual
   start, end and pauses, and includes heart rate and active calories when the Watch tracked it.
@@ -48,7 +50,7 @@ A workout ends.
 1. The workout's duration has elapsed, or a For Time workout was declared done.
 2. The device on which the workout was started records the history entry. It has the full duration
    or the finish time, and the reps completed (EMOM), rounds counted (AMRAP) or
-   reps done (For Time).
+   reps done (For Time); for a Hold, the duration only.
 3. The device that ran the workout saves it to Apple Health as a high-intensity interval training
    workout (indoor), with its actual start, end and pauses. When that device is the Watch, the save
    includes the heart rate and active calories it tracked.
@@ -62,7 +64,7 @@ A workout ends.
 - 1a. Athlete ended the workout early, after at least 1 minute of active time (pauses excluded):
   - 1a1. The entry records the active time so far, the reps completed or rounds counted so far, and
     marks the workout as stopped early. A For Time workout has no rep count in that case, because
-    the reps done are unknown.
+    the reps done are unknown; a Hold never has one.
   - 1a2. Use case continues at step 2.
 - 1b. Athlete ended the workout during the countdown, or with less than 1 minute of active time:
   - 1b1. Nothing is recorded, neither in the history nor in Apple Health.

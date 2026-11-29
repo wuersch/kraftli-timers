@@ -4,7 +4,7 @@
 //
 //  The screen every timer kind runs on, on the Watch: it starts or joins the workout,
 //  follows the timer session, shows the countdown, the controls page and the metrics
-//  page. The kinds (EMOM, AMRAP, For Time) plug in their metric rows.
+//  page. The kinds (EMOM, AMRAP, For Time, Hold) plug in their metric rows.
 //
 
 import SwiftUI

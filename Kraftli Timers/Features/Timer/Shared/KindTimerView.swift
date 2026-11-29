@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The timer for a kind (EMOM, AMRAP, For Time) with its model, from the workout's
+/// The timer for a kind (EMOM, AMRAP, For Time, Hold) with its model, from the workout's
 /// `TimerConfig`.
 ///
 /// The one place that knows which view and model belong to a kind and which defaults
@@ -57,6 +57,16 @@ struct KindTimerView: View {
             ForTimeTimerView(
                 timerModel: ForTimeTimerModel(
                     targetReps: config.targetReps ?? TimerPreset.defaultForTimeReps,
+                    timerProvider: timerProvider,
+                    feedbackProvider: feedbackProvider
+                ),
+                config: config,
+                link: link
+            )
+        case .hold:
+            HoldTimerView(
+                timerModel: HoldTimerModel(
+                    totalDuration: config.totalDuration ?? 0,
                     timerProvider: timerProvider,
                     feedbackProvider: feedbackProvider
                 ),

@@ -13,6 +13,7 @@ import SwiftUI
 /// with an editable picker for the relevant metric based on timer type:
 /// - EMOM, For Time: reps completed
 /// - AMRAP: rounds completed
+/// - Hold: nothing; the sheet is read-only (UC-0009 extension 2a)
 struct WorkoutLogEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -20,38 +21,55 @@ struct WorkoutLogEditorView: View {
 
     @State private var editableValue: Int
 
+    /// The count a workout's kind records, which is the one thing that can be corrected.
+    ///
+    /// One enum instead of a `switch` over the kind in every place that needs the
+    /// label, the range or the stored value: a kind is mapped to its metric once, and a
+    /// kind without one (Hold) simply has `nil`.
+    private enum Metric {
+        case reps, rounds
+
+        init?(kind: TimerKind) {
+            switch kind {
+            case .emom, .forTime: self = .reps
+            case .amrap: self = .rounds
+            case .hold: return nil
+            }
+        }
+
+        var label: String {
+            switch self {
+            case .reps: "Reps Completed"
+            case .rounds: "Rounds Completed"
+            }
+        }
+
+        var range: ClosedRange<Int> {
+            switch self {
+            case .reps: 1...999
+            case .rounds: 1...99
+            }
+        }
+
+        func storedValue(of workout: WorkoutLog) -> Int? {
+            switch self {
+            case .reps: workout.repsCompleted
+            case .rounds: workout.roundsCompleted
+            }
+        }
+    }
+
+    /// `nil` for a Hold, which has nothing to correct.
+    private let metric: Metric?
+
     init(workout: WorkoutLog) {
         self.workout = workout
-        let storedValue: Int?
-        switch workout.timerKind {
-        case .emom, .forTime:
-            storedValue = workout.repsCompleted
-        case .amrap:
-            storedValue = workout.roundsCompleted
-        }
+        let metric = Metric(kind: workout.timerKind)
+        self.metric = metric
         // Start inside the picker's range, even for a log without a stored value.
-        let range = Self.metricRange(for: workout.timerKind)
-        _editableValue = State(initialValue: min(max(storedValue ?? range.lowerBound, range.lowerBound), range.upperBound))
-    }
-
-    // MARK: - Computed Properties
-
-    private var metricLabel: String {
-        switch workout.timerKind {
-        case .emom, .forTime: return "Reps Completed"
-        case .amrap: return "Rounds Completed"
-        }
-    }
-
-    private var metricRange: ClosedRange<Int> {
-        Self.metricRange(for: workout.timerKind)
-    }
-
-    private static func metricRange(for kind: TimerKind) -> ClosedRange<Int> {
-        switch kind {
-        case .emom, .forTime: return 1...999
-        case .amrap: return 1...99
-        }
+        let range = metric?.range ?? 1...1
+        let storedValue = metric?.storedValue(of: workout) ?? range.lowerBound
+        _editableValue = State(initialValue: min(max(storedValue, range.lowerBound), range.upperBound))
     }
 
     // MARK: - Body
@@ -60,9 +78,11 @@ struct WorkoutLogEditorView: View {
         NavigationStack {
             Form {
                 readOnlySection
-                editableSection
+                if let metric {
+                    editableSection(for: metric)
+                }
             }
-            .navigationTitle("Edit Workout")
+            .navigationTitle(metric == nil ? "Workout" : "Edit Workout")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -74,13 +94,15 @@ struct WorkoutLogEditorView: View {
                     .accessibilityLabel("Cancel")
                 }
 
-                ToolbarItem(placement: .confirmationAction) {
-                    Button {
-                        saveChanges()
-                    } label: {
-                        Image(systemName: "checkmark")
+                if let metric {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            saveChanges(to: metric)
+                        } label: {
+                            Image(systemName: "checkmark")
+                        }
+                        .accessibilityLabel("Save changes")
                     }
-                    .accessibilityLabel("Save changes")
                 }
             }
         }
@@ -98,15 +120,15 @@ struct WorkoutLogEditorView: View {
         }
     }
 
-    private var editableSection: some View {
+    private func editableSection(for metric: Metric) -> some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                Text(metricLabel)
+                Text(metric.label)
                     .font(.body)
                     .foregroundStyle(.primary)
 
-                Picker(metricLabel, selection: $editableValue) {
-                    ForEach(metricRange, id: \.self) { value in
+                Picker(metric.label, selection: $editableValue) {
+                    ForEach(metric.range, id: \.self) { value in
                         Text("\(value)").tag(value)
                     }
                 }
@@ -118,11 +140,11 @@ struct WorkoutLogEditorView: View {
 
     // MARK: - Actions
 
-    private func saveChanges() {
-        switch workout.timerKind {
-        case .emom, .forTime:
+    private func saveChanges(to metric: Metric) {
+        switch metric {
+        case .reps:
             workout.repsCompleted = editableValue
-        case .amrap:
+        case .rounds:
             workout.roundsCompleted = editableValue
         }
         dismiss()
@@ -154,6 +176,16 @@ private struct ReadOnlyRow: View {
             timerKind: .emom,
             durationSeconds: 1200,
             repsCompleted: 100
+        )
+    )
+}
+
+#Preview("Hold Workout") {
+    WorkoutLogEditorView(
+        workout: WorkoutLog(
+            exerciseName: "Plank",
+            timerKind: .hold,
+            durationSeconds: 45
         )
     )
 }

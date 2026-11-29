@@ -12,7 +12,7 @@ import SwiftUI
 /// Used by the preset editor and by the step editor of a session, which is why it
 /// has no navigation bar or toolbar of its own: the host decides what Cancel and Save
 /// mean. It applies the draft's rules as the athlete edits (clamping the reps, keeping
-/// holds out of For Time).
+/// kind and exercise in step: Hold exactly with a hold).
 struct TimerSettingsForm: View {
     @Binding var draft: PresetDraft
 
@@ -24,6 +24,25 @@ struct TimerSettingsForm: View {
         Picker("Duration", selection: $draft.durationMinutes) {
             ForEach(1...60, id: \.self) { minutes in
                 Text("\(minutes) min").tag(minutes)
+            }
+        }
+        .pickerStyle(.wheel)
+        .labelsHidden()
+    }
+
+    /// A Hold is set in seconds: 0:10 to 10:00 in steps of 5 s. `stride` produces the
+    /// stepped values; `ForEach` needs them as a collection, hence the `Array`.
+    private var holdDurationPicker: some View {
+        Picker("Duration", selection: $draft.holdSeconds) {
+            ForEach(
+                Array(stride(
+                    from: PresetDraft.holdSecondsRange.lowerBound,
+                    through: PresetDraft.holdSecondsRange.upperBound,
+                    by: PresetDraft.holdSecondsStep
+                )),
+                id: \.self
+            ) { seconds in
+                Text(String(format: "%d:%02d", seconds / 60, seconds % 60)).tag(seconds)
             }
         }
         .pickerStyle(.wheel)
@@ -77,13 +96,21 @@ struct TimerSettingsForm: View {
         .contentShape(Rectangle())
     }
 
-    /// The kind picker's selection. A segmented `Picker` can't disable a single segment,
-    /// so a kind the draft doesn't offer (For Time with a hold) is refused here instead:
-    /// a `Binding` built from closures lets the setter decide what reaches the state.
-    private var offeredKind: Binding<TimerKind> {
+    /// The kind picker's selection. Choosing a kind may bring another exercise with it
+    /// (Hold needs a hold), so the picker doesn't write `draft.kind` directly: a `Binding`
+    /// built from closures lets the setter run the draft's rule instead.
+    private var chosenKind: Binding<TimerKind> {
         Binding(
             get: { draft.kind },
-            set: { if draft.offers($0) { draft.kind = $0 } }
+            set: { draft.chooseKind($0) }
+        )
+    }
+
+    /// The exercise picker's selection; choosing a hold switches the kind to Hold.
+    private var chosenExerciseId: Binding<UUID?> {
+        Binding(
+            get: { draft.exerciseId },
+            set: { draft.chooseExercise($0) }
         )
     }
 
@@ -92,18 +119,12 @@ struct TimerSettingsForm: View {
     var body: some View {
         Form {
             Section {
-                Picker("Timer Kind", selection: offeredKind) {
+                Picker("Timer Kind", selection: chosenKind) {
                     ForEach(TimerKind.allCases, id: \.self) { kind in
                         Text(kind.rawValue).tag(kind)
                     }
                 }
                 .pickerStyle(.segmented)
-
-                if let reason = draft.forTimeUnavailableReason {
-                    Text(reason)
-                        .foregroundStyle(.secondary)
-                        .font(.footnote)
-                }
 
                 switch draft.kind {
                 case .amrap:
@@ -121,6 +142,12 @@ struct TimerSettingsForm: View {
                 case .forTime:
                     Text(
                         "A fixed number of reps done as fast as possible. Tap when done to stop the clock."
+                    )
+                    .foregroundStyle(.secondary)
+                    .font(.subheadline)
+                case .hold:
+                    Text(
+                        "A countdown for an exercise held for time, such as a plank. Nothing to count."
                     )
                     .foregroundStyle(.secondary)
                     .font(.subheadline)
@@ -174,6 +201,13 @@ struct TimerSettingsForm: View {
                         .foregroundStyle(.primary)
                     targetRepsPicker
                 }
+            case .hold:
+                Section {
+                    Text("Duration")
+                        .font(.body)
+                        .foregroundStyle(.primary)
+                    holdDurationPicker
+                }
             }
         }
         .onChange(of: draft.durationMinutes) { _, _ in
@@ -186,7 +220,7 @@ struct TimerSettingsForm: View {
             draft.selectDefaultExerciseIfNeeded()
         }
         .sheet(isPresented: $showingExerciseSelection) {
-            ExerciseSelectionView(selectedExerciseId: $draft.exerciseId, kind: draft.kind)
+            ExerciseSelectionView(selectedExerciseId: chosenExerciseId, kind: draft.kind)
         }
     }
 }
