@@ -14,6 +14,7 @@ extension TimerKind {
         case .emom: return .blue
         case .amrap: return .indigo
         case .forTime: return .teal
+        case .hold: return .pink
         }
     }
 
@@ -24,13 +25,15 @@ extension TimerKind {
         case .emom: return "timer.interval"
         case .amrap: return "timer.amrap"
         case .forTime: return "timer.simple"
+        // No glyph of its own yet; a Hold is the simplest timer there is.
+        case .hold: return "timer.simple"
         }
     }
 
     /// What a tap does while the workout is running.
     var runningTap: TimerRunningTap {
         switch self {
-        case .emom: .pause
+        case .emom, .hold: .pause
         case .amrap: .countRound
         case .forTime: .declareDone
         }
@@ -40,7 +43,7 @@ extension TimerKind {
 /// What a tap does while a workout is running. (On the iPhone, a tap also starts a
 /// workout that hasn't started and resumes a paused one, for every kind.)
 enum TimerRunningTap {
-    /// EMOM: pause. (The Watch pauses with its controls page instead.)
+    /// EMOM and Hold: pause. (The Watch pauses with its controls page instead.)
     case pause
     /// AMRAP: count a round.
     case countRound

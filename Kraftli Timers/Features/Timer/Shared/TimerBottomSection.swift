@@ -33,6 +33,10 @@ struct TimerBottomSection: View {
     var countsUp: Bool = false
     /// Shows a small Watch-slash icon while changes haven't reached the Watch yet.
     var showsWatchDisconnected: Bool = false
+    /// False for a kind whose center already shows this time (Hold). The section keeps
+    /// its space, so the ring sits where it does for the other kinds, and still shows
+    /// "Get ready" and the Watch-slash icon.
+    var showsTime: Bool = true
 
     /// Drives the "get ready" pulse. Private: only this view starts and stops it.
     @State private var isPulsing = false
@@ -64,7 +68,17 @@ struct TimerBottomSection: View {
                     }
                     .animation(.easeInOut(duration: 0.3), value: showsWatchDisconnected)
             }
-            .opacity(isWaitingToStart ? 0 : 1)
+            .opacity(isWaitingToStart || !showsTime ? 0 : 1)
+            .accessibilityHidden(!showsTime)
+
+            // Without the time, the Watch-slash icon stands alone.
+            if !showsTime && showsWatchDisconnected && !isWaitingToStart {
+                Image(systemName: "applewatch.slash")
+                    .font(.system(size: sizes.labelFont))
+                    .foregroundStyle(.gray)
+                    .transition(.opacity)
+                    .accessibilityLabel("Watch disconnected")
+            }
 
             // "Get ready" text (shown during countdown)
             Text("Get ready")
@@ -82,6 +96,7 @@ struct TimerBottomSection: View {
                     isPulsing = newValue
                 }
         }
+        .animation(.easeInOut(duration: 0.3), value: showsWatchDisconnected)
     }
 
     private var label: String {

@@ -93,6 +93,9 @@ struct WorkoutSummaryData {
                 return "\(timerKind.rawValue) · \(rounds) \(unit)"
             }
             return timerKind.rawValue
+        case .hold:
+            // Neither reps nor rounds: the duration card says all there is.
+            return timerKind.rawValue
         }
     }
 }

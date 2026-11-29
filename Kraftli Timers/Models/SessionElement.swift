@@ -20,7 +20,7 @@ nonisolated struct SessionStep: Codable, Equatable, Identifiable, Sendable {
     var exerciseId: UUID?
     /// The timer's length in seconds; 0 for For Time, which has no duration (ADR-0010).
     var durationInterval: TimeInterval
-    /// EMOM: total reps. For Time: the target. `nil` for AMRAP.
+    /// EMOM: total reps. For Time: the target. `nil` for AMRAP and Hold.
     var targetReps: Int?
 
     var kind: TimerKind {

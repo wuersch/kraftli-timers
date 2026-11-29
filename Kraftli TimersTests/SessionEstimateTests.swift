@@ -35,6 +35,13 @@ struct SessionEstimateTests {
         #expect(SessionEstimate.seconds(of: amrap(minutes: 4), pace: pace) == 240)
     }
 
+    @Test func holdStep_takesItsDuration() {
+        let hold = SessionStep(kind: .hold, exerciseId: nil, durationInterval: 45, targetReps: nil)
+
+        #expect(SessionEstimate.seconds(of: hold, pace: pace) == 45)
+        #expect(hold.quantityText == "45 sec")
+    }
+
     @Test func forTimeStep_growsSlightlyFasterThanItsReps() {
         let thirty = SessionEstimate.seconds(of: forTime(reps: 30, exerciseId: burpees), pace: pace)
         let sixty = SessionEstimate.seconds(of: forTime(reps: 60, exerciseId: burpees), pace: pace)

@@ -13,10 +13,8 @@ extension PresetDraft {
         self.init(
             kind: step.kind,
             exerciseId: step.exerciseId,
-            durationMinutes: step.durationInterval > 0
-                ? Int(step.durationInterval / 60)
-                : PresetDraft.defaultDurationMinutes,
-            targetReps: step.targetReps ?? TimerPreset.defaultForTimeReps
+            storedDuration: step.durationInterval,
+            storedReps: step.targetReps
         )
     }
 

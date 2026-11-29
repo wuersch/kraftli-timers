@@ -39,9 +39,9 @@ The athlete asks to choose the preset's exercise.
 - 1a. The library couldn't be loaded:
   - 1a1. System says that no exercises are available.
   - 1a2. Use case ends.
-- 1b. The preset's kind is For Time:
-  - 1b1. System leaves the holds out of the list ([UC-0006](UC-0006-manage-timer-presets.md)
-    extension 3g).
+- 1b. The preset's kind is Hold:
+  - 1b1. System lists only the holds ([UC-0006](UC-0006-manage-timer-presets.md) extension 3g).
+    Under every other kind the holds stay in the list.
   - 1b2. Use case continues at step 2.
 - 2a. Athlete doesn't need to filter:
   - 2a1. Use case continues at step 4.
@@ -59,6 +59,10 @@ The athlete asks to choose the preset's exercise.
 - 6a. Athlete leaves without choosing:
   - 6a1. The preset keeps its previous exercise.
   - 6a2. Use case ends.
+- 6b. Athlete chooses a hold while the preset's kind isn't Hold:
+  - 6b1. System assigns it and switches the preset's kind to Hold
+    ([UC-0006](UC-0006-manage-timer-presets.md) extension 3f).
+  - 6b2. Use case continues at step 7.
 
 ## Special Requirements
 

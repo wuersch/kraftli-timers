@@ -269,6 +269,13 @@ struct WorkoutLogTests {
         #expect(emom.summaryText == "2:30 · 2 reps · stopped early")
     }
 
+    /// A Hold is set in seconds and has nothing to count.
+    @Test func summaryText_hold_isItsDurationToTheSecond() {
+        let hold = WorkoutLog(exerciseName: "Plank", timerKind: .hold, durationSeconds: 45)
+
+        #expect(hold.summaryText == "0:45")
+    }
+
     @Test func summaryText_forTimeStoppedEarly_hasNoRepCount() {
         let workout = WorkoutLog(
             exerciseName: "Squats",

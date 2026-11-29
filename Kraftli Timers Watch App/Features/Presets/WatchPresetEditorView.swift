@@ -11,7 +11,7 @@ import SwiftData
 /// Editor for creating and modifying timer presets on watchOS.
 ///
 /// ## Features
-/// - Timer kind selection (EMOM/AMRAP/For Time) via buttons
+/// - Timer kind selection (EMOM/AMRAP/For Time/Hold) via buttons
 /// - Exercise selection via navigation drill-down
 /// - Duration and reps input via Digital Crown
 /// - Create new or edit existing presets
@@ -31,6 +31,7 @@ struct WatchPresetEditorView: View {
     // state here and enter the shared `PresetDraft` as whole numbers (what is displayed).
     @State private var durationMinutes: Double
     @State private var targetReps: Double
+    @State private var holdSeconds: Double
 
     // MARK: - Initialization
 
@@ -42,6 +43,7 @@ struct WatchPresetEditorView: View {
         _selectedExerciseId = State(initialValue: draft.exerciseId)
         _durationMinutes = State(initialValue: Double(draft.durationMinutes))
         _targetReps = State(initialValue: Double(draft.targetReps))
+        _holdSeconds = State(initialValue: Double(draft.holdSeconds))
     }
 
     // MARK: - Computed Properties
@@ -52,7 +54,30 @@ struct WatchPresetEditorView: View {
             kind: timerKind,
             exerciseId: selectedExerciseId,
             durationMinutes: Int(durationMinutes),
-            targetReps: Int(targetReps)
+            targetReps: Int(targetReps),
+            holdSeconds: Int(holdSeconds)
+        )
+    }
+
+    /// Applies one of the draft's editing rules and takes over what it changed.
+    ///
+    /// The state lives in separate fields here (the Crown needs `Double`s), but a rule
+    /// such as "a hold brings the kind Hold" changes kind, exercise and reps together.
+    /// So every such change goes through a copy of the draft and back: `inout` hands the
+    /// closure that copy to mutate. Duration and hold seconds are never changed by a rule.
+    private func edit(_ change: (inout PresetDraft) -> Void) {
+        var draft = draft
+        change(&draft)
+        timerKind = draft.kind
+        selectedExerciseId = draft.exerciseId
+        targetReps = Double(draft.targetReps)
+    }
+
+    /// The exercise list's selection; choosing a hold switches the kind to Hold.
+    private var chosenExerciseId: Binding<UUID?> {
+        Binding(
+            get: { selectedExerciseId },
+            set: { id in edit { $0.chooseExercise(id) } }
         )
     }
 
@@ -75,10 +100,12 @@ struct WatchPresetEditorView: View {
                     timerKindSection
                     exerciseSection
 
-                    if timerKind.hasFixedDuration {
+                    if timerKind == .hold {
+                        holdDurationSection
+                    } else if timerKind.hasFixedDuration {
                         durationSection
                     }
-                    if timerKind != .amrap {
+                    if timerKind.hasTargetReps {
                         repsSection
                     }
                 }
@@ -106,16 +133,10 @@ struct WatchPresetEditorView: View {
             }
             .onAppear {
                 // Select first exercise if none selected
-                var draft = draft
-                draft.selectDefaultExerciseIfNeeded()
-                selectedExerciseId = draft.exerciseId
+                edit { $0.selectDefaultExerciseIfNeeded() }
             }
             .onChange(of: durationMinutes) { _, _ in
-                clampTargetReps()
-            }
-            .onChange(of: timerKind) { _, _ in
-                // Switching from For Time (up to 999) to EMOM may exceed the duration's cap.
-                clampTargetReps()
+                edit { $0.clampTargetReps() }
             }
         }
     }
@@ -128,10 +149,14 @@ struct WatchPresetEditorView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-            HStack(spacing: 8) {
+            // Four kinds don't fit side by side on the Watch: a grid with two flexible
+            // columns lays them out 2×2.
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible())], spacing: 8) {
                 ForEach(TimerKind.allCases, id: \.self) { kind in
                     Button {
-                        timerKind = kind
+                        // May bring another exercise with it: Hold needs a hold, and
+                        // switching to EMOM may exceed the duration's cap on reps.
+                        edit { $0.chooseKind(kind) }
                     } label: {
                         Text(kind.rawValue)
                             .font(.body.weight(timerKind == kind ? .semibold : .regular))
@@ -146,15 +171,7 @@ struct WatchPresetEditorView: View {
                             .foregroundStyle(timerKind == kind ? .black : .primary)
                     }
                     .buttonStyle(.plain)
-                    .disabled(!draft.offers(kind))
-                    .opacity(draft.offers(kind) ? 1 : 0.4)
                 }
-            }
-
-            if let reason = draft.forTimeUnavailableReason {
-                Text(reason)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -166,7 +183,7 @@ struct WatchPresetEditorView: View {
                 .foregroundStyle(.secondary)
 
             NavigationLink {
-                WatchExerciseListView(selectedExerciseId: $selectedExerciseId, kind: timerKind)
+                WatchExerciseListView(selectedExerciseId: chosenExerciseId, kind: timerKind)
             } label: {
                 HStack {
                     Text(draft.selectedExercise?.name ?? "Select Exercise")
@@ -200,6 +217,18 @@ struct WatchPresetEditorView: View {
         )
     }
 
+    /// A Hold is set in seconds, shown as "1:30".
+    private var holdDurationSection: some View {
+        DigitalCrownStepperView(
+            label: "Duration",
+            value: $holdSeconds,
+            unit: "min",
+            range: Double(PresetDraft.holdSecondsRange.lowerBound)...Double(PresetDraft.holdSecondsRange.upperBound),
+            step: Double(PresetDraft.holdSecondsStep),
+            valueText: { String(format: "%d:%02d", Int($0) / 60, Int($0) % 60) }
+        )
+    }
+
     private var repsSection: some View {
         VStack(alignment: .leading, spacing: 4) {
             DigitalCrownStepperView(
@@ -219,11 +248,6 @@ struct WatchPresetEditorView: View {
     }
 
     // MARK: - Actions
-
-    /// Keeps the reps within the current kind's range.
-    private func clampTargetReps() {
-        targetReps = min(max(targetReps, repsRange.lowerBound), repsRange.upperBound)
-    }
 
     private func savePreset() {
         draft.save(editing: presetToEdit, in: modelContext, after: presets)

@@ -32,8 +32,8 @@ case wins.
 ### Timer Preset List
 
 - NavigationStack titled "Timers"; native List sorted by the athlete's order.
-- Row: primary "EMOM · 20 min" / "AMRAP · 20 min" / "For Time"; secondary "Exercise · N Reps"
-  (EMOM, For Time) or "Exercise" (AMRAP); blue play button on the trailing edge starts the workout.
+- Row: primary "EMOM · 20 min" / "AMRAP · 20 min" / "For Time" / "Hold · 45 sec"; secondary
+  "Exercise · N Reps" (EMOM, For Time) or "Exercise" (AMRAP, Hold); blue play button on the trailing edge starts the workout.
 - Toolbar: Edit (leading, only when presets exist), Add "+" (trailing).
 - Swipe to delete (no confirmation). Edit mode: drag handles to reorder; tapping a row opens the
   editor; the play button is hidden.
@@ -41,18 +41,22 @@ case wins.
 
 ### Preset Editor (Sheet)
 
-- Segmented picker EMOM / AMRAP / For Time with a short description of the kind.
+- Segmented picker EMOM / AMRAP / For Time / Hold with a short description of the kind.
 - Exercise row → [Exercise Selection](#exercise-selection) ("Select Exercise" if none).
 - Wheel pickers: Duration (1–60 min; not for For Time); Total Reps (EMOM: 1 … 20 per minute;
-  For Time: 1–999, default 100).
+  For Time: 1–999, default 100). Hold has one wheel only: Duration from 0:10 to 10:00 in steps of
+  5 s, default 1:00.
 - Interval text (EMOM): "N sec per interval" / "N min M sec per interval".
 - Toolbar: Cancel (xmark) / Save (checkmark).
-- While the exercise is a hold (Plank, Wall Sit), For Time can't be selected; the footnote
-  "Exercise is a hold. For Time needs an exercise counted in reps." says why.
+- Kind and exercise follow each other, so no kind is ever unavailable: choosing a hold (Plank,
+  Wall Sit) selects Hold; selecting Hold switches the exercise to the first hold; selecting
+  another kind while the kind is Hold switches to the first exercise counted in reps. Hold's
+  description says that it is for exercises held for time.
 
 ### Exercise Selection
 
-- Holds aren't listed while the kind is For Time.
+- While the kind is Hold, only holds are listed. Under every other kind all exercises are listed;
+  choosing a hold there switches the kind to Hold.
 
 - Alphabetical list of exercise cards; tapping a collapsed card selects it and returns.
 - Info button expands one card at a time: description, muscle-group tag, difficulty pill, "Select".
@@ -90,6 +94,15 @@ case wins.
 - Tap = done (no confirmation; ignored during the countdown); tap while paused resumes; long-press
   (0.8 s) pauses/resumes. Hint "Tap when done · Hold to pause" / "Tap to resume".
 
+### Hold Timer
+
+- Like AMRAP, title "Exercise · Hold", single pink ring that empties with the time.
+- Center: "HOLD" + the time remaining in large type. No counter.
+- No TOTAL below the ring, since it would repeat the center. Its space stays, with "Get ready"
+  during the countdown and the Watch-slash icon alone while changes are unconfirmed.
+- No signals during the workout.
+- Tap pauses, tap while paused resumes, as for EMOM. Hint "Tap to pause" / "Tap to resume".
+
 ### Watch Sync Indicators
 
 - "Starting on Watch…" with a pulsing Watch icon until the Watch confirms (swipe-down still closes).
@@ -99,7 +112,7 @@ case wins.
 
 ### Workout Summary
 
-- Replaces the timer 0.3 s after completion: header with kind and reps/rounds; cards for Duration
+- Replaces the timer 0.3 s after completion: header with kind and reps/rounds (Hold: the kind only); cards for Duration
   (For Time: "Finish Time" M:SS and pace "N.N s/rep"), Active Calories, Avg Heart Rate, Max Heart Rate ("--" while Watch data is pending).
 - Without a Watch: footer "Connect Apple Watch for heart rate and calories".
 - "Open Health" button when Health data exists. Swipe down to close.
@@ -109,7 +122,7 @@ case wins.
 - NavigationStack titled "Training", second tab. Toolbar: Add "+" (trailing) opens the
   [Session Editor](#session-editor-sheet) for a new session.
 - **Session shape:** wherever a session appears, it is drawn as a bar of segments, one per timer
-  in running order (loops unrolled), coloured by kind (EMOM blue, AMRAP indigo, For Time teal,
+  in running order (loops unrolled), coloured by kind (EMOM blue, AMRAP indigo, For Time teal, Hold pink,
   rest gray) and sized by duration; For Time uses its estimate. Segments are separated by a small
   gap, which is dropped when a session has more segments than fit with it.
 - **Week strip:** seven day tiles side by side, starting with the region's first weekday, labelled
@@ -249,7 +262,8 @@ case wins.
 ### Workout Lists
 
 - WorkoutRow (card style): exercise name, kind pill, "date · N min · N reps/rounds"; For Time
-  shows the finish time as M:SS instead of "N min". A workout stopped early shows its active
+  shows the finish time as M:SS instead of "N min". Hold shows its duration as M:SS and neither
+  reps nor rounds. A workout stopped early shows its active
   time as M:SS and ends with "· stopped early" ("2:43 · 5 rounds · stopped early"; For Time
   without a rep count). A step of a session carries a third line with a calendar glyph and the
   session's name.
@@ -258,8 +272,9 @@ case wins.
 
 ### Workout Log Editor
 
-- Sheet with a Form: read-only Date, Time, Exercise, Duration (M:SS for For Time), Type (grayed);
+- Sheet with a Form: read-only Date, Time, Exercise, Duration (M:SS for For Time and Hold), Type (grayed);
   wheel for Reps (1–999; EMOM, For Time) or Rounds (1–99). Toolbar Cancel (xmark) / Save (checkmark).
+  A Hold has no wheel and no Save: the sheet is read-only.
 
 ### Settings
 
@@ -275,15 +290,15 @@ case wins.
 - **Preset list:** sorted like the iPhone. Leading swipe → Edit; trailing swipe (full swipe allowed)
   → Delete without confirmation; "+" at the bottom; empty state "No presets" — "Create one to get
   started". Tapping a preset starts it.
-- **Preset editor (sheet):** "Timer Type" buttons EMOM/AMRAP/For Time; Digital Crown steppers
-  (with haptic detents) for duration 1–60 min (not for For Time) and reps (For Time: 1–999); interval text; "Exercise" row → flat list with
-  name, muscle group and a checkmark. For Time is dimmed while the exercise is a hold, and holds
-  aren't listed for For Time.
+- **Preset editor (sheet):** "Timer Type" buttons EMOM/AMRAP/For Time/Hold in a 2×2 grid; Digital Crown steppers
+  (with haptic detents) for duration 1–60 min (not for For Time; Hold: 0:10–10:00 in steps of 5 s) and reps (For Time: 1–999; none for AMRAP and Hold); interval text; "Exercise" row → flat list with
+  name, muscle group and a checkmark. Kind and exercise follow each other as on the iPhone; while
+  the kind is Hold, only holds are listed.
 - **Workout:** silent countdown with "Get ready" (tap hides it). Paged layout: controls page (End,
   Pause/Resume; resuming jumps back) to the left of the metrics page: TOTAL, INTERVAL (orange in
   the last 3 s) and REPS for EMOM / ROUNDS for AMRAP (tap to count), live heart rate and ACTIVE KCAL.
   For Time: ELAPSED counting up (FINISH once done) and target REPS; tap the metrics page to
-  declare done. Pause and
+  declare done. Hold: TOTAL only; tapping the metrics page does nothing. Pause and
   End stay on the controls page.
   "DONE" at the end until End is pressed. No sounds, no haptics, no confetti, no summary.
 - **iPhone-started:** "Starting…" until ownership is settled.

@@ -20,7 +20,8 @@ struct SessionEstimate: Equatable {
     /// A For Time timer takes `pace × reps^1.1`: slightly more than linear, because the
     /// athlete tires.
     static let fatigueExponent = 1.1
-    /// The pace for an exercise without one (a hold, or an exercise no longer in the library).
+    /// The pace for an exercise without one: an exercise no longer in the library, or a
+    /// hold in a For Time step saved before holds got their own kind.
     static let fallbackSecondsPerRep = 3.0
 
     /// One stretch of a session in running order: a timer, or a rest (`kind == nil`).
@@ -41,7 +42,7 @@ struct SessionEstimate: Equatable {
         secondsPerRep * pow(Double(max(reps, 0)), fatigueExponent)
     }
 
-    /// EMOM and AMRAP take their duration; For Time is estimated from its reps.
+    /// EMOM, AMRAP and Hold take their duration; For Time is estimated from its reps.
     static func seconds(of step: SessionStep, pace: Pace? = nil) -> TimeInterval {
         guard step.kind == .forTime else { return step.durationInterval }
         let secondsPerRep = if let pace { pace(step.exerciseId) } else { libraryPace(of: step.exerciseId) }
