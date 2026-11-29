@@ -58,9 +58,10 @@ final class WorkoutLog {
     }
 
     /// The duration as shown in lists: "20 min", or to the second ("4:32") for For Time's
-    /// finish time and for a workout stopped early, which rarely ends on a whole minute.
+    /// finish time, for a Hold, which is set in seconds, and for a workout stopped early,
+    /// which rarely ends on a whole minute.
     var formattedDuration: String {
-        if timerKind == .forTime || stoppedEarly {
+        if timerKind == .forTime || timerKind == .hold || stoppedEarly {
             String(format: "%d:%02d", Int(durationSeconds) / 60, Int(durationSeconds) % 60)
         } else {
             "\(durationMinutes) min"

@@ -10,8 +10,8 @@ Quick reference for the core domain types:
 
 | Type | Purpose |
 |------|---------|
-| `TimerPreset` | Saved timer configuration: id, kind, duration (0 for For Time), exerciseId, reps (EMOM, For Time), sortOrder |
-| `TimerKind` | Enum: EMOM \| AMRAP \| For Time |
+| `TimerPreset` | Saved timer configuration: id, kind, duration (0 for For Time; seconds for a Hold), exerciseId, reps (EMOM, For Time), sortOrder |
+| `TimerKind` | Enum: EMOM \| AMRAP \| For Time \| Hold |
 | `ExerciseInfo` | Bundled, in-memory exercise reference data: id, name, description, formTips, muscleGroup, difficulty, isHold, secondsPerRep ([ADR-0009](adr/ADR-0009-bundled-exercise-library.md)) |
 | `Exercise` | Legacy SwiftData model, unused; kept in the schema because CloudKit schema changes are additive only |
 | `TrainingSession` | Named training session: id, name, and its elements as one versioned JSON document ([ADR-0011](adr/ADR-0011-session-document-and-week-plan-record.md)) |
@@ -42,7 +42,7 @@ final class TimerPreset {
     var id: UUID
     var kindRawValue: String      // Stored as string for SwiftData
     var durationInterval: TimeInterval  // 0 for For Time (no duration)
-    var targetReps: Int?          // EMOM and For Time; nil for AMRAP
+    var targetReps: Int?          // EMOM and For Time; nil for AMRAP and Hold
     var sortOrder: Int            // For list ordering
     var exerciseId: UUID?         // Reference into the bundled library
     var exercise: Exercise?       // Legacy relationship (unused)
@@ -69,8 +69,10 @@ enum TimerKind: String, CaseIterable {
     case emom = "EMOM"
     case amrap = "AMRAP"
     case forTime = "For Time"
+    case hold = "Hold"            // plain countdown for a hold (plank); no reps, no rounds
 
     var hasFixedDuration: Bool    // false for For Time
+    var hasTargetReps: Bool       // EMOM and For Time
 }
 ```
 
@@ -83,7 +85,7 @@ struct ExerciseInfo: Identifiable, Hashable, Sendable {
     let formTips: [String]
     let muscleGroup: MuscleGroup
     let difficulty: Difficulty?
-    let isHold: Bool            // held for time, not counted in reps; never For Time
+    let isHold: Bool            // held for time, not counted in reps; pairs with the kind Hold only
     let secondsPerRep: Double?  // typical pace, for estimating For Time; nil for holds
 }
 // ExerciseRepository decodes Exercises.json into ExerciseInfo at startup; the legacy `Exercise`
@@ -246,25 +248,27 @@ See [ADR-0002: HealthKit Integration](adr/ADR-0002-healthkit-integration.md),
 | `StepEditorView` | Editor for one timer of a session, on a `PresetDraft` |
 | `SessionShapeBar`, `SessionShapeColumn` | A session drawn as a bar of segments, coloured by kind and sized by duration: lying (cards, editor) and upright (week strip) |
 | `ExerciseSelectionView` | Exercise browser with filtering |
-| `TimerScreen` | The screen all three timer kinds run on: starts the workout, follows the timer session, countdown, gestures. Derives the phase, tap hint, VoiceOver text, tap/hold behaviour and layout from the kind. A container view; the kinds fill its ring and center slots (usually a `TimerCenterStack`) |
+| `TimerScreen` | The screen all four timer kinds run on: starts the workout, follows the timer session, countdown, gestures. Derives the phase, tap hint, VoiceOver text, tap/hold behaviour and layout from the kind. A container view; the kinds fill its ring and center slots (usually a `TimerCenterStack`) |
 | `KindTimerView` | The one place that maps a `TimerConfig`'s kind to its timer view and model; used by `TimerRunnerView` and `SessionRunnerView`. The Watch's counterpart is `WatchKindTimerView` |
 | `TimerChrome` | What a timer screen shares with the view presenting it: tap hint, confetti, swipe disabled during the countdown, and `endWorkout` for the swipe-down (@Observable) |
 | `EMOMTimerView` | EMOM face of `TimerScreen`: two rings, interval time |
 | `AMRAPTimerView` | AMRAP face of `TimerScreen`: one ring, round count |
 | `ForTimeTimerView` | For Time face of `TimerScreen`: circling arc, tap = done |
+| `HoldTimerView` | Hold face of `TimerScreen`: one ring, time remaining, tap = pause |
 | `CountdownCoordinator` | 3-2-1-GO display toward the shared start date (shared with the Watch; the iPhone signals each count through the `FeedbackProvider`) |
 | `StatsView` | Workout statistics dashboard |
 | `WorkoutListView` | Workout list with edit/delete: all workouts, or one exercise's within the chosen period. Runs its own query |
-| `WorkoutLogEditorView` | Edit reps/rounds for a workout |
+| `WorkoutLogEditorView` | Edit reps/rounds for a workout; read-only for a Hold, which has neither |
 | `SettingsView` | User preferences and app info |
 
 ### Timer Models
 | Model | Purpose |
 |-------|---------|
-| `TimerModel` | Protocol + extension shared by the three timer models: adopts a `TimerState`, ticks while it runs, detects completion (`isCompleted`), and gives the workout's `WorkoutResult`. Its stored state — elapsed time, round count, running/completed flags and the tick timer — lives in `TimerRenderCore` (shared with the Watch) |
+| `TimerModel` | Protocol + extension shared by the four timer models: adopts a `TimerState`, ticks while it runs, detects completion (`isCompleted`), and gives the workout's `WorkoutResult`. Its stored state — elapsed time, round count, running/completed flags and the tick timer — lives in `TimerRenderCore` (shared with the Watch) |
 | `EMOMTimerModel` | Renders an EMOM `TimerState`: interval display and feedback (@Observable) |
 | `AMRAPTimerModel` | Renders an AMRAP `TimerState`: remaining time and rounds (@Observable) |
 | `ForTimeTimerModel` | Renders an open-ended `TimerState`: elapsed time, finish time and pace (@Observable, shared with the Watch) |
+| `HoldTimerModel` | Renders a Hold `TimerState`: remaining time only; records neither reps nor rounds (@Observable, shared with the Watch) |
 
 The models store no display state: every displayed value is a computed property over the
 core's `elapsed`, so adopting a state or a tick only sets the elapsed time. EMOM's interval
@@ -343,10 +347,11 @@ Plain values and pure functions in `Features/Training/`, next to the views that 
 | `WatchPresetEditorView` | Create/edit preset with Digital Crown input |
 | `WatchExerciseListView` | Simple exercise picker with checkmark selection |
 | `DigitalCrownStepperView` | Reusable Digital Crown numeric input |
-| `WatchWorkoutScreen` | The screen all three timer kinds run on, on the Watch: starts or joins the workout, countdown, controls page, heart rate and calories. The kinds supply their metric rows |
+| `WatchWorkoutScreen` | The screen all four timer kinds run on, on the Watch: starts or joins the workout, countdown, controls page, heart rate and calories. The kinds supply their metric rows |
 | `WatchEMOMTimerView` | EMOM face of `WatchWorkoutScreen` |
 | `WatchAMRAPTimerView` | AMRAP face of `WatchWorkoutScreen` (tap = round) |
 | `WatchForTimeTimerView` | For Time face of `WatchWorkoutScreen` (tap = done) |
+| `WatchHoldTimerView` | Hold face of `WatchWorkoutScreen` (time remaining only) |
 
 ### watchOS Services
 | Service | Purpose |
@@ -367,4 +372,4 @@ Plain values and pure functions in `Features/Training/`, next to the views that 
 - `TimePeriod+Chart` - Chart x-axis unit for time periods
 - `Difficulty+UI` - Difficulty display colors
 - `MuscleGroup+UI` - Muscle group display colors
-- `TimerKind+UI` - Timer kind display colors and glyphs (`timer.interval`, `timer.amrap`, `timer.simple`)
+- `TimerKind+UI` - Timer kind display colors and glyphs (`timer.interval`, `timer.amrap`, `timer.simple`; Hold reuses `timer.simple`)

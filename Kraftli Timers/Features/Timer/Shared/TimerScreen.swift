@@ -74,7 +74,7 @@ extension TimerKind {
         switch self {
         case .emom:
             TimerScreenStyle(sizes: { TimerSizes.emom(for: $0) }, startingIconScale: 0.6, countdownScale: 1.5)
-        case .amrap, .forTime:
+        case .amrap, .forTime, .hold:
             TimerScreenStyle(sizes: { TimerSizes.amrap(for: $0) }, startingIconScale: 0.5, countdownScale: 1.2)
         }
     }
@@ -261,7 +261,9 @@ struct TimerScreen<Model: TimerModel, Ring: View, Center: View>: View {
     /// The workout to start. Its ID comes from `link`.
     let config: TimerConfig
     let link: TimerScreenLink
-    let total: TimerScreenTotal
+    /// nil when the kind's center already shows the time (Hold): the bottom section then
+    /// shows no time.
+    let total: TimerScreenTotal?
     /// What VoiceOver says about the workout after its phase ("12 rounds completed").
     let accessibilitySummary: String
     @ViewBuilder let ring: (TimerScreenContext) -> Ring
@@ -512,13 +514,14 @@ struct TimerScreen<Model: TimerModel, Ring: View, Center: View>: View {
 
                 VStack(spacing: 26) {
                     TimerBottomSection(
-                        time: total.time,
+                        time: total?.time ?? 0,
                         isWaitingToStart: isWaitingToStart,
                         sizes: sizes,
                         isCompleted: isCompleted,
-                        totalDuration: total.totalDuration,
-                        countsUp: total.countsUp,
-                        showsWatchDisconnected: timerSession.hasUnconfirmedChanges
+                        totalDuration: total?.totalDuration ?? 0,
+                        countsUp: total?.countsUp ?? false,
+                        showsWatchDisconnected: timerSession.hasUnconfirmedChanges,
+                        showsTime: total != nil
                     )
                     if let footer = link.footer {
                         footer

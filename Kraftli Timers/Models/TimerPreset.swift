@@ -42,7 +42,7 @@ final class TimerPreset {
 
     var primaryText: String {
         switch kind {
-        case .emom, .amrap:
+        case .emom, .amrap, .hold:
             "\(kind.rawValue)\(UISeparator.dot)\(durationInterval.durationText)"
         case .forTime:
             kind.rawValue
@@ -99,6 +99,9 @@ final class TimerPreset {
             precondition(targetReps != nil, "EMOM presets require targetReps")
             precondition(durationInterval > 0, "durationInterval must be positive")
         case .amrap:
+            precondition(durationInterval > 0, "durationInterval must be positive")
+        case .hold:
+            precondition(targetReps == nil, "Hold presets have no reps")
             precondition(durationInterval > 0, "durationInterval must be positive")
         case .forTime:
             precondition(targetReps != nil, "For Time presets require targetReps")

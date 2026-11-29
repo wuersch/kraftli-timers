@@ -134,6 +134,14 @@ struct TimerPresetTests {
         #expect(TimerPreset.maximumReps(forDuration: 0) == 1)
     }
 
+    @Test func holdPreset_showsItsDurationInSeconds_andNoReps() {
+        let preset = TimerPreset(kind: .hold, durationInterval: 45)
+
+        #expect(preset.kind == .hold)
+        #expect(preset.primaryText == "Hold\(UISeparator.dot)45 sec")
+        #expect(preset.secondaryText == "")
+    }
+
     @Test func minimumIntervalDuration_isThreeSeconds() {
         #expect(TimerPreset.minimumIntervalDuration == 3)
     }

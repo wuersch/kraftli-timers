@@ -13,10 +13,11 @@ extension SessionStep {
         exerciseId.flatMap(ExerciseRepository.exercise(byId:))?.name ?? "Unknown"
     }
 
-    /// What defines the timer: "5 min" for EMOM and AMRAP, "30 reps" for For Time.
+    /// What defines the timer: "5 min" for EMOM and AMRAP, "45 sec" for a Hold,
+    /// "30 reps" for For Time.
     var primaryQuantity: String {
         switch kind {
-        case .emom, .amrap: durationInterval.durationText
+        case .emom, .amrap, .hold: durationInterval.durationText
         case .forTime: "\(targetReps ?? 0) reps"
         }
     }
@@ -25,7 +26,7 @@ extension SessionStep {
     var secondaryQuantity: String? {
         switch kind {
         case .emom: targetReps.map { "\($0) reps" }
-        case .amrap: nil
+        case .amrap, .hold: nil
         case .forTime: SessionEstimate.text(forSeconds: SessionEstimate.seconds(of: self))
         }
     }

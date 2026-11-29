@@ -16,14 +16,14 @@
 
 - The athlete's sessions are stored, each with a name and an ordered sequence of at least one
   element. An element is either:
-  - a **step**: one timer as in a preset, with its kind (EMOM, AMRAP or For Time), its exercise and
+  - a **step**: one timer as in a preset, with its kind (EMOM, AMRAP, For Time or Hold), its exercise and
     its settings ([UC-0006](UC-0006-manage-timer-presets.md)), or
   - a **loop**: a sequence of at least one step, repeated 2–20 times, with an optional rest of
     whole seconds, at most 10 minutes, after each round except the last.
 - The athlete can see roughly how long each session takes. This estimated length is always
   presented as approximate and never changes how a step runs. It adds up, with a loop's steps
   counted once per round:
-  - the duration of every EMOM and AMRAP step,
+  - the duration of every EMOM, AMRAP and Hold step,
   - the rests of every loop,
   - for every For Time step, an estimate from its target reps and the typical pace of its
     exercise. The estimate grows slightly faster than the number of reps, because the athlete
@@ -103,6 +103,8 @@ The athlete wants to create, change or remove a session.
   of Nassi-Shneiderman diagrams or Scratch.
 - [UC-0014](UC-0014-plan-the-training-week.md) (planning sessions on weekdays),
   [UC-0015](UC-0015-run-a-training-session.md) (running a session)
+- Steps saved with EMOM, AMRAP or For Time and a hold before Hold existed keep working until the
+  athlete changes their kind or exercise, as for presets ([UC-0006](UC-0006-manage-timer-presets.md)).
 - Inspiration: named, reusable workouts as in Freeletics.
 - Supersedes the "Programs" draft in the [backlog](../backlog.md); progression over weeks and
   AI-generated programs stay there.

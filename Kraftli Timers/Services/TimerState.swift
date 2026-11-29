@@ -40,7 +40,7 @@ nonisolated struct TimerConfig: Codable, Equatable, Sendable {
     /// The workout's length. nil for an open-ended workout (For Time), which counts up
     /// until it is declared done and never completes by itself (ADR-0010).
     let totalDuration: TimeInterval?
-    /// Number of EMOM intervals (reps); nil for AMRAP and For Time.
+    /// Number of EMOM intervals (reps); nil for AMRAP, For Time and Hold.
     let intervalCount: Int?
     let exerciseName: String
     /// For Time's target rep count; nil for the time-boxed kinds.

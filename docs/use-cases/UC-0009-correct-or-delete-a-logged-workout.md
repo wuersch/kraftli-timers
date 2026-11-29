@@ -28,9 +28,9 @@ The athlete picks a workout to correct, or decides to remove one.
 ## Main Success Scenario
 
 1. Athlete picks a workout from a list.
-2. System shows its date, time, exercise, duration, kind (EMOM, AMRAP or For Time) and, if any,
-   its session as read-only information. The duration is shown in minutes, or for For Time to the
-   second. Only the reps (EMOM, For Time) or rounds (AMRAP) can be changed.
+2. System shows its date, time, exercise, duration, kind (EMOM, AMRAP, For Time or Hold) and, if any,
+   its session as read-only information. The duration is shown in minutes, or for For Time and
+   Hold to the second. Only the reps (EMOM, For Time) or rounds (AMRAP) can be changed.
 3. Athlete sets the corrected value: 1–999 reps, or 1–99 rounds.
 4. Athlete saves the correction.
 5. System stores the new value. Stats and lists reflect it, on all devices.
@@ -41,6 +41,10 @@ The athlete picks a workout to correct, or decides to remove one.
   - 1a1. System removes it from the history immediately, without asking for confirmation, on all devices.
   - 1a2. The workout's Apple Health entry, if any, stays in Apple Health.
   - 1a3. Use case ends.
+- 2a. The workout is a Hold:
+  - 2a1. System offers nothing to correct, because a Hold has neither reps nor rounds. Athlete can
+    only delete it (1a).
+  - 2a2. Use case ends.
 - 3a. The recorded value lies outside the correctable range (e.g. 0 rounds for a workout stopped
   early), or none was recorded (a For Time stopped early):
   - 3a1. System keeps the recorded value, or no value, unless the athlete chooses a value within
