@@ -45,12 +45,15 @@ consists of.
 - **The plan.** The model returns an ordered list of blocks. A block is one timer or a loop of
   timers. For each timer it chooses the exercise, the timer kind and a relative share of the
   session's time; for a loop also the rounds. The plan contains no durations, reps or rests.
+  The kind it chooses counts only for a rep-counted exercise; see the builder.
 - **Only eligible exercises can be chosen.** Before the request, code filters the library by focus
   and level. The response schema is built at run time and restricts the exercise field to that
   list (guided generation with a dynamic schema), so the model can't name anything else.
 - **The builder.** Pure code turns the plan and the chosen length into `SessionElement` values:
   it distributes the time by the shares, derives reps from the time and the exercise's typical
   pace, and sets rounds and rests within the limits of UC-0013. The length is met by construction.
+  A hold (an exercise held for time) always becomes a Hold timer with its share of the time and no
+  reps, whatever kind the plan names, and a rep-counted exercise never becomes one (UC-0006).
 - **The check.** The built proposal is still checked against every rule of UC-0016 before it is
   presented. A proposal that fails counts as "can't produce a proposal" (UC-0016 extension 4d).
 - **The name.** The same response carries five name candidates. Code takes the first one of one
@@ -84,8 +87,8 @@ consists of.
 ### Confirmation
 
 Tests of the builder and the check: for every combination of focus, length and level, and for
-plans at the edges of the schema (a single block, the maximum rounds, only For Time timers, an
-exercise without a pace), the built session satisfies the rules of UC-0016. Tests of the name
+plans at the edges of the schema (a single block, the maximum rounds, only For Time timers, a
+hold planned as another kind, an exercise without a pace), the built session satisfies the rules of UC-0016. Tests of the name
 choice cover taken names and names of the wrong length. The planner itself is exercised by hand
 on a device.
 

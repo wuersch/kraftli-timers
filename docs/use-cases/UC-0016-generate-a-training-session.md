@@ -21,6 +21,8 @@
   ([UC-0013](UC-0013-compose-a-training-session.md) step 5).
 - The proposal is a valid session under the rules of
   [UC-0013](UC-0013-compose-a-training-session.md) and may use every kind of element allowed there.
+  In particular, a timer is a Hold exactly when its exercise is a hold
+  ([UC-0006](UC-0006-manage-timer-presets.md)), so a hold gets a duration and no reps.
 - Every exercise in the proposal comes from the exercise library
   ([UC-0007](UC-0007-choose-an-exercise.md)) and satisfies the athlete's choices:
   - **Focus:** for Upper body, Lower body and Core, every exercise belongs to that muscle group.
